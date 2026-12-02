@@ -1,22 +1,26 @@
 package ru.urfu.studyassistant.app;
 
 import com.google.inject.Guice;
-import ru.urfu.studyassistant.infrastructure.vk.VkChatPlatform;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public final class MainVk {
 
-    public static void main(String[] args) {
+    private static final Logger LOG = LoggerFactory.getLogger(MainVk.class);
+
+    public static void main(String[] args) throws InterruptedException {
         AppConfig config;
         try {
             config = AppConfig.fromEnv();
         } catch (IllegalStateException e) {
-            System.err.println(e.getMessage());
+            LOG.error(e.getMessage());
             System.exit(1);
             return;
         }
 
-        Guice.createInjector(new VkModule(config))
-                .getInstance(VkChatPlatform.class)
-                .run();
+        BotRunner runner = Guice.createInjector(new VkModule(config))
+                .getInstance(BotRunner.class);
+        runner.startAll();
+        runner.awaitStop();
     }
 }

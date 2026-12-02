@@ -13,6 +13,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
+import com.google.inject.Inject;
+
 public class ScheduleService {
     private final ScheduleRepository repo;
     private final Clock clock;
@@ -20,6 +22,7 @@ public class ScheduleService {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd.MM");
     private static final DateTimeFormatter DAY_OF_WEEK_FORMAT = DateTimeFormatter.ofPattern("EEEE", Locale.of("ru"));
 
+    @Inject
     public ScheduleService(ScheduleRepository repo, Clock clock) {
         this.repo = repo;
         this.clock = clock;

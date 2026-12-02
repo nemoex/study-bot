@@ -7,11 +7,17 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
+import com.google.inject.Inject;
+
 public class LessonParser {
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
 
+    @Inject
+    public LessonParser() {
+    }
+    
     public Lesson parse(String input) {
         String[] parts = input.split(",");
         

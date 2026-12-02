@@ -1,0 +1,14 @@
+#!/bin/sh
+# Запускает тесты перед каждым коммитом.
+# Включить один раз после клонирования: git config core.hooksPath .githooks
+
+set -e
+
+echo "==> pre-commit: mvn -B test"
+
+if ! mvn -B test; then
+    echo "==> Тесты упали — коммит отменён (mvn test для деталей)." >&2
+    exit 1
+fi
+
+echo "==> Тесты прошли, коммит разрешён."

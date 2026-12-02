@@ -5,10 +5,13 @@ import ru.urfu.studyassistant.core.port.MessageHandler;
 
 import java.util.List;
 
+import com.google.inject.Inject;
+
 public class BotEngine implements MessageHandler {
 
     private final List<Command> commands;
 
+    @Inject
     public BotEngine(List<Command> commands) {
         this.commands = commands;
     }

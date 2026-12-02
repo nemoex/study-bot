@@ -8,14 +8,20 @@ import ru.urfu.studyassistant.core.port.MessageHandler;
 import java.io.PrintStream;
 import java.util.Scanner;
 
+import com.google.inject.Inject;
+import com.google.inject.name.Named;
+
 public class ConsoleChatPlatform implements ChatPlatform {
+
+    public static final String CONSOLE_USER_ID = "console-user";
 
     private final Scanner scanner;
     private final UserId currentUserId;
     private final PrintStream out;
     private MessageHandler handler;
 
-    public ConsoleChatPlatform(Scanner scanner, UserId currentUserId) {
+    @Inject
+    public ConsoleChatPlatform(Scanner scanner, @Named(CONSOLE_USER_ID) UserId currentUserId) {
         this(scanner, currentUserId, System.out);
     }
 

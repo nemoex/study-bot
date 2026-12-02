@@ -1,5 +1,7 @@
 package ru.urfu.studyassistant.core.dialog;
 
+import com.google.inject.Inject;
+
 import ru.urfu.studyassistant.core.model.UserId;
 
 public class HelpCommand implements Command {
@@ -17,6 +19,10 @@ public class HelpCommand implements Command {
             🚪 /exit — попрощаться
             """;
 
+    @Inject
+    public HelpCommand() {
+    }
+    
     @Override
     public boolean matches(String text) {
         return text.trim().equals("/help");

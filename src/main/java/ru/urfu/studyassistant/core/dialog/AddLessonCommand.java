@@ -1,5 +1,7 @@
 package ru.urfu.studyassistant.core.dialog;
 
+import com.google.inject.Inject;
+
 import ru.urfu.studyassistant.core.model.Lesson;
 import ru.urfu.studyassistant.core.model.UserId;
 import ru.urfu.studyassistant.core.schedule.ScheduleService;
@@ -9,6 +11,7 @@ public class AddLessonCommand implements Command {
     private final ScheduleService service;
     private final LessonParser parser;
 
+    @Inject
     public AddLessonCommand(ScheduleService service, LessonParser parser) {
         this.service = service;
         this.parser = parser;
