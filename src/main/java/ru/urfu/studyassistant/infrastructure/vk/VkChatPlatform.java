@@ -26,15 +26,17 @@ public class VkChatPlatform implements ChatPlatform {
     private MessageHandler handler;
 
     public VkChatPlatform(String groupId, String accessToken, BotLogger logger) {
+        this(groupId, accessToken, logger, HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(10))
+                .build());
+    }
+
+    public VkChatPlatform(String groupId, String accessToken, BotLogger logger, HttpClient httpClient) {
         this.groupId = groupId;
         this.accessToken = accessToken;
         this.logger = logger;
+        this.httpClient = httpClient;
         this.gson = new Gson();
-        
-        // HTTP-клиент
-        this.httpClient = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(10))
-                .build();
     }
 
     @Override
@@ -44,19 +46,29 @@ public class VkChatPlatform implements ChatPlatform {
 
     @Override
     public void send(UserId to, String text) {
+        send(to, text, VkKeyboard.mainMenu(), null);
+    }
+
+    public void send(UserId to, String text, VkKeyboard keyboard, String attachment) {
         try {
             var vkUserId = to.value().replace("vk-", "");
             var encodedText = URLEncoder.encode(text, StandardCharsets.UTF_8);
             var randomId = (int) (Math.random() * Integer.MAX_VALUE);
 
-            var url = String.format(
+            var url = new StringBuilder(String.format(
                     "https://api.vk.com/method/messages.send?user_id=%s&message=%s&random_id=%d&v=5.199&access_token=%s",
                     vkUserId, encodedText, randomId, accessToken
-            );
+            ));
 
-            // POST
+            if (keyboard != null) {
+                url.append("&keyboard=").append(URLEncoder.encode(keyboard.toJson(), StandardCharsets.UTF_8));
+            }
+            if (attachment != null && !attachment.isBlank()) {
+                url.append("&attachment=").append(URLEncoder.encode(attachment, StandardCharsets.UTF_8));
+            }
+
             var request = HttpRequest.newBuilder()
-                    .uri(URI.create(url))
+                    .uri(URI.create(url.toString()))
                     .POST(HttpRequest.BodyPublishers.noBody())
                     .build();
 
@@ -77,7 +89,7 @@ public class VkChatPlatform implements ChatPlatform {
 
             logger.info("VK: Успешно подключились. Ждем сообщения...");
 
-            while (true) {
+            while (!Thread.currentThread().isInterrupted()) {
                 var url = String.format("%s?act=a_check&key=%s&ts=%s&wait=25", server, key, ts);
                 
                 // GET
@@ -119,6 +131,8 @@ public class VkChatPlatform implements ChatPlatform {
                     }
                 }
             }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         } catch (Exception e) {
             logger.error("Критическая ошибка в работе VkChatPlatform", e);
         }

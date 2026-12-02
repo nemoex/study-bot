@@ -4,23 +4,27 @@ import ru.urfu.studyassistant.core.model.Lesson;
 import ru.urfu.studyassistant.core.model.UserId;
 import ru.urfu.studyassistant.core.schedule.ScheduleRepository;
 
+import com.google.inject.Inject;
 import javax.sql.DataSource;
-import java.sql.Connection;
 import java.sql.Date;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.sql.Time;
 import java.time.LocalDate;
-import java.util.ArrayList;
+
 import java.util.List;
 
 public class JdbcScheduleRepository implements ScheduleRepository {
 
-    private final DataSource dataSource;
+    private final JdbcExecutor executor;
+    private final LessonRowMapper mapper;
+
+    @Inject
+    public JdbcScheduleRepository(JdbcExecutor executor, LessonRowMapper mapper) {
+        this.executor = executor;
+        this.mapper = mapper;
+    }
 
     public JdbcScheduleRepository(DataSource dataSource) {
-        this.dataSource = dataSource;
+        this(new JdbcExecutor(dataSource), new LessonRowMapper());
     }
 
     @Override
@@ -37,29 +41,11 @@ public class JdbcScheduleRepository implements ScheduleRepository {
                 ORDER BY lesson_date, start_time
                 """;
 
-        List<Lesson> result = new ArrayList<>();
-
-        try (Connection conn = dataSource.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql)) {
-
+        return executor.query(sql, ps -> {
             ps.setString(1, userId.value());
             ps.setDate(2, Date.valueOf(from));
             ps.setDate(3, Date.valueOf(to));
-
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    result.add(new Lesson(
-                            rs.getDate("lesson_date").toLocalDate(),
-                            rs.getTime("start_time").toLocalTime(),
-                            rs.getString("subject"),
-                            rs.getString("teacher"),
-                            rs.getString("room")));
-                }
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Ошибка при запросе расписания из БД", e);
-        }
-        return result;
+        }, mapper);
     }
 
     @Override
@@ -69,9 +55,7 @@ public class JdbcScheduleRepository implements ScheduleRepository {
                 VALUES (?, ?, ?, ?, ?, ?, ?)
                 """;
 
-        try (Connection conn = dataSource.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql)) {
-
+        executor.update(sql, ps -> {
             ps.setString(1, userId.value());
             ps.setDate(2, Date.valueOf(lesson.date()));
             ps.setTime(3, Time.valueOf(lesson.startTime()));
@@ -79,10 +63,6 @@ public class JdbcScheduleRepository implements ScheduleRepository {
             ps.setString(5, lesson.subject());
             ps.setString(6, lesson.teacher());
             ps.setString(7, lesson.room());
-
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException("Ошибка при добавлении пары в БД", e);
-        }
+        });
     }
 }
