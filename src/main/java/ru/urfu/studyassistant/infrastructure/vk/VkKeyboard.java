@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 
 import java.util.List;
 
+@SuppressWarnings("unused")
 public class VkKeyboard {
 
     private static final Gson GSON = new Gson();
