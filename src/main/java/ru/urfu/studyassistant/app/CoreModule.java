@@ -13,7 +13,7 @@ import ru.urfu.studyassistant.core.dialog.WeekCommand;
 import ru.urfu.studyassistant.core.schedule.ScheduleRepository;
 import ru.urfu.studyassistant.core.schedule.ScheduleService;
 import ru.urfu.studyassistant.infrastructure.logging.BotLogger;
-import ru.urfu.studyassistant.infrastructure.logging.ConsoleBotLogger;
+import ru.urfu.studyassistant.infrastructure.logging.Slf4jBotLogger;
 
 import java.time.Clock;
 import java.util.List;
@@ -22,7 +22,7 @@ public class CoreModule extends AbstractModule {
 
     @Override
     protected void configure() {
-        bind(BotLogger.class).to(ConsoleBotLogger.class).in(Singleton.class);
+        bind(BotLogger.class).to(Slf4jBotLogger.class).in(Singleton.class);
     }
 
     @Provides

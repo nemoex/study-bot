@@ -1,16 +1,20 @@
 package ru.urfu.studyassistant.app;
 
 import com.google.inject.Guice;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import ru.urfu.studyassistant.infrastructure.vk.VkChatPlatform;
 
 public final class MainVk {
+
+    private static final Logger LOG = LoggerFactory.getLogger(MainVk.class);
 
     public static void main(String[] args) {
         AppConfig config;
         try {
             config = AppConfig.fromEnv();
         } catch (IllegalStateException e) {
-            System.err.println(e.getMessage());
+            LOG.error(e.getMessage());
             System.exit(1);
             return;
         }
